@@ -1,1 +1,543 @@
+<!-- ============================================================
+     WebP to JPG Converter — Advanced Multi-Format Edition
+     Paste this ENTIRE block into an Elementor "HTML" widget.
+     No external setup needed. Works fully client-side (browser).
+     ============================================================ -->
+<style>
+  #wjc-widget, #wjc-widget * { box-sizing: border-box; }
+  #wjc-widget {
+    --primary: #059669;
+    --primary-dark: #047857;
+    --success: #111827;
+    --success-dark: #000000;
+    --danger: #ef4444;
+    --heading-color: #064e3b;
+    --bg: #ecfdf5;
+    --border: #6ee7b7;
+    --text-muted: #64748b;
 
+    max-width: 720px;
+    width: 100%;
+    margin: 20px auto;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #fff;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+    border: 1px solid #a7f3d0;
+    text-align: center;
+  }
+
+  #wjc-widget h3,
+  #wjc-widget h3 * {
+    margin-top: 0;
+    margin-bottom: 6px;
+    color: var(--heading-color) !important;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+  #wjc-widget .wjc-sub {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    margin-bottom: 22px;
+  }
+
+  #wjc-widget .wjc-upload {
+    border: 2px dashed var(--border);
+    padding: 34px 16px;
+    border-radius: 12px;
+    background: var(--bg);
+    cursor: pointer;
+    margin-bottom: 18px;
+    transition: 0.25s;
+  }
+  #wjc-widget .wjc-upload:hover,
+  #wjc-widget .wjc-upload.wjc-drag {
+    border-color: var(--primary);
+    background: #d1fae5;
+  }
+  #wjc-widget .wjc-upload p { margin: 4px 0; font-size: 14px; color: #334155; }
+  #wjc-widget .wjc-upload small { color: var(--text-muted); font-size: 12px; }
+
+  #wjc-widget .wjc-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    text-align: left;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  #wjc-widget .wjc-field { display: flex; flex-direction: column; gap: 6px; }
+  #wjc-widget .wjc-field.wjc-full { grid-column: 1 / -1; }
+  #wjc-widget label.wjc-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #wjc-widget select, #wjc-widget input[type="number"] {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 13px;
+    background: #fff;
+    width: 100%;
+  }
+  #wjc-widget input[type="range"] { width: 100%; accent-color: var(--primary); }
+  #wjc-widget input[type="color"] {
+    width: 100%;
+    height: 34px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 2px;
+    background: #fff;
+  }
+  #wjc-widget .wjc-checkrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #334155;
+  }
+  #wjc-widget .wjc-checkrow input { accent-color: var(--primary); width: 16px; height: 16px; }
+  #wjc-widget .wjc-bg-row { display: flex; align-items: center; gap: 8px; }
+  #wjc-widget .wjc-bg-row input[type="color"] { flex: 0 0 46px; }
+  #wjc-widget .wjc-bg-row select { flex: 1; }
+
+  #wjc-widget .wjc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  #wjc-widget .wjc-btn {
+    background: var(--primary);
+    color: #fff !important;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+  #wjc-widget .wjc-btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  #wjc-widget .wjc-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  #wjc-widget .wjc-btn.wjc-success { background: var(--success); }
+  #wjc-widget .wjc-btn.wjc-success:hover { background: var(--success-dark); }
+  #wjc-widget .wjc-btn.wjc-ghost {
+    background: #fff;
+    color: var(--danger) !important;
+    border: 1.5px solid var(--danger);
+  }
+  #wjc-widget .wjc-btn.wjc-ghost:hover { background: #fef2f2; }
+
+  #wjc-widget .wjc-progress-wrap {
+    display: none;
+    background: #e2e8f0;
+    border-radius: 999px;
+    height: 8px;
+    overflow: hidden;
+    margin: 14px 0;
+  }
+  #wjc-widget .wjc-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--primary);
+    transition: width 0.2s;
+  }
+
+  #wjc-widget .wjc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+  }
+  #wjc-widget .wjc-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px;
+    background: #fff;
+    text-align: left;
+    font-size: 12px;
+  }
+  #wjc-widget .wjc-card img {
+    width: 100%;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    background: repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 0 0/14px 14px;
+  }
+  #wjc-widget .wjc-card .wjc-name {
+    font-weight: 700;
+    color: #1e293b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 3px;
+  }
+  #wjc-widget .wjc-card .wjc-size { color: var(--text-muted); margin-bottom: 8px; }
+  #wjc-widget .wjc-card .wjc-size b.wjc-saved { color: var(--primary-dark); }
+  #wjc-widget .wjc-card a.wjc-dl {
+    display: block;
+    text-align: center;
+    background: var(--success);
+    color: #fff !important;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  #wjc-widget .wjc-card a.wjc-dl:hover { background: var(--success-dark); }
+  #wjc-widget .wjc-card .wjc-err { color: var(--danger); font-weight: 700; }
+
+  #wjc-widget .wjc-summary {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 16px;
+  }
+  #wjc-widget .wjc-summary b { color: #1e293b; }
+
+  @media (max-width: 480px) {
+    #wjc-widget { padding: 20px 14px; border-radius: 12px; }
+    #wjc-widget .wjc-options { grid-template-columns: 1fr; }
+    #wjc-widget .wjc-btn { width: 100%; justify-content: center; }
+    #wjc-widget .wjc-actions { flex-direction: column; }
+  }
+</style>
+
+<div id="wjc-widget">
+  <h3>WebP to JPG Converter</h3>
+  <p class="wjc-sub">Convert modern WebP images to universally compatible JPG, PNG or WEBP — batch, resize &amp; compress, instantly in your browser.</p>
+
+  <div class="wjc-upload" id="wjcUploadArea">
+    <p id="wjcUploadText">📁 Click or drag &amp; drop images here</p>
+    <small>Supports WEBP, PNG, JPG, GIF, BMP — multiple files allowed</small>
+    <input type="file" id="wjcFileInput" accept="image/webp,image/png,image/jpeg,image/gif,image/bmp" multiple style="display:none">
+  </div>
+
+  <div class="wjc-options">
+    <div class="wjc-field">
+      <label class="wjc-label">Output format</label>
+      <select id="wjcFormat">
+        <option value="image/jpeg" selected>JPG</option>
+        <option value="image/png">PNG</option>
+        <option value="image/webp">WEBP</option>
+      </select>
+    </div>
+
+    <div class="wjc-field">
+      <label class="wjc-label">Quality <span id="wjcQualityVal">90%</span></label>
+      <input type="range" id="wjcQuality" min="0.1" max="1.0" step="0.05" value="0.9">
+    </div>
+
+    <div class="wjc-field wjc-full">
+      <label class="wjc-label">Background fill (used only when flattening transparency for JPG)</label>
+      <div class="wjc-bg-row">
+        <input type="color" id="wjcBgColor" value="#ffffff">
+        <select id="wjcBgPreset">
+          <option value="#ffffff">White</option>
+          <option value="#000000">Black</option>
+          <option value="transparent">Keep transparent (PNG/WEBP only)</option>
+          <option value="custom">Custom (use color picker)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="wjc-field">
+      <label class="wjc-label">
+        <span class="wjc-checkrow"><input type="checkbox" id="wjcResizeToggle"> Resize images</span>
+      </label>
+      <div style="display:flex; gap:8px;">
+        <input type="number" id="wjcWidth" placeholder="Width px" min="1" disabled>
+        <input type="number" id="wjcHeight" placeholder="Height px" min="1" disabled>
+      </div>
+    </div>
+
+    <div class="wjc-field">
+      <label class="wjc-label">&nbsp;</label>
+      <div class="wjc-checkrow">
+        <input type="checkbox" id="wjcAspectLock" checked>
+        <label for="wjcAspectLock">Lock aspect ratio</label>
+      </div>
+      <div class="wjc-checkrow">
+        <input type="checkbox" id="wjcRename">
+        <label for="wjcRename">Add prefix to file names</label>
+      </div>
+      <input type="text" id="wjcPrefix" placeholder="e.g. converted_" style="display:none; margin-top:4px;">
+    </div>
+  </div>
+
+  <div class="wjc-actions">
+    <button class="wjc-btn" id="wjcConvertBtn">Convert Images 🔄</button>
+    <button class="wjc-btn wjc-success" id="wjcZipBtn" style="display:none;">Download All (ZIP) ⬇️</button>
+    <button class="wjc-btn wjc-ghost" id="wjcClearBtn" style="display:none;">Clear All ✖</button>
+  </div>
+
+  <div class="wjc-progress-wrap" id="wjcProgressWrap">
+    <div class="wjc-progress-bar" id="wjcProgressBar"></div>
+  </div>
+
+  <div class="wjc-summary" id="wjcSummary"></div>
+  <div class="wjc-grid" id="wjcGrid"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function () {
+  const root = document.getElementById('wjc-widget');
+  const uploadArea = root.querySelector('#wjcUploadArea');
+  const uploadText = root.querySelector('#wjcUploadText');
+  const fileInput = root.querySelector('#wjcFileInput');
+  const formatSel = root.querySelector('#wjcFormat');
+  const qualityInput = root.querySelector('#wjcQuality');
+  const qualityVal = root.querySelector('#wjcQualityVal');
+  const bgColor = root.querySelector('#wjcBgColor');
+  const bgPreset = root.querySelector('#wjcBgPreset');
+  const resizeToggle = root.querySelector('#wjcResizeToggle');
+  const widthInput = root.querySelector('#wjcWidth');
+  const heightInput = root.querySelector('#wjcHeight');
+  const aspectLock = root.querySelector('#wjcAspectLock');
+  const renameToggle = root.querySelector('#wjcRename');
+  const prefixInput = root.querySelector('#wjcPrefix');
+  const convertBtn = root.querySelector('#wjcConvertBtn');
+  const zipBtn = root.querySelector('#wjcZipBtn');
+  const clearBtn = root.querySelector('#wjcClearBtn');
+  const progressWrap = root.querySelector('#wjcProgressWrap');
+  const progressBar = root.querySelector('#wjcProgressBar');
+  const summary = root.querySelector('#wjcSummary');
+  const grid = root.querySelector('#wjcGrid');
+
+  let queue = [];   // { file, img, origSize }
+  let results = []; // { name, blob, dataUrl, origSize, newSize, error }
+
+  const extFor = (mime) => mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
+
+  uploadArea.addEventListener('click', () => fileInput.click());
+  ['dragenter', 'dragover'].forEach(evt =>
+    uploadArea.addEventListener(evt, (e) => { e.preventDefault(); uploadArea.classList.add('wjc-drag'); })
+  );
+  ['dragleave', 'drop'].forEach(evt =>
+    uploadArea.addEventListener(evt, (e) => { e.preventDefault(); uploadArea.classList.remove('wjc-drag'); })
+  );
+  uploadArea.addEventListener('drop', (e) => {
+    if (e.dataTransfer.files && e.dataTransfer.files.length) loadFiles(e.dataTransfer.files);
+  });
+  fileInput.addEventListener('change', (e) => loadFiles(e.target.files));
+
+  qualityInput.addEventListener('input', () => {
+    qualityVal.textContent = Math.round(qualityInput.value * 100) + '%';
+  });
+
+  bgPreset.addEventListener('change', () => {
+    if (bgPreset.value === 'custom') return;
+    if (bgPreset.value !== 'transparent') bgColor.value = bgPreset.value;
+  });
+
+  resizeToggle.addEventListener('change', () => {
+    widthInput.disabled = !resizeToggle.checked;
+    heightInput.disabled = !resizeToggle.checked;
+  });
+
+  renameToggle.addEventListener('change', () => {
+    prefixInput.style.display = renameToggle.checked ? 'block' : 'none';
+  });
+
+  let lockRatioValue = null;
+  widthInput.addEventListener('input', () => {
+    if (aspectLock.checked && lockRatioValue && widthInput.value) {
+      heightInput.value = Math.round(widthInput.value / lockRatioValue);
+    }
+  });
+  heightInput.addEventListener('input', () => {
+    if (aspectLock.checked && lockRatioValue && heightInput.value) {
+      widthInput.value = Math.round(heightInput.value * lockRatioValue);
+    }
+  });
+
+  function loadFiles(fileList) {
+    const valid = Array.from(fileList).filter(f => /^image\/(png|jpeg|jpg|webp|gif|bmp)$/.test(f.type));
+    if (!valid.length) { alert('Please choose valid image files (WEBP, PNG, JPG, GIF, BMP).'); return; }
+
+    let loaded = 0;
+    valid.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          queue.push({ file, img, origSize: file.size });
+          if (!lockRatioValue) lockRatioValue = img.width / img.height;
+          loaded++;
+          if (loaded === valid.length) {
+            uploadText.textContent = `✅ ${queue.length} image(s) ready`;
+          }
+        };
+        img.onerror = () => { loaded++; };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  clearBtn.addEventListener('click', () => {
+    queue = [];
+    results = [];
+    lockRatioValue = null;
+    uploadText.textContent = '📁 Click or drag & drop images here';
+    grid.innerHTML = '';
+    summary.textContent = '';
+    zipBtn.style.display = 'none';
+    clearBtn.style.display = 'none';
+    fileInput.value = '';
+    widthInput.value = '';
+    heightInput.value = '';
+  });
+
+  convertBtn.addEventListener('click', async () => {
+    if (!queue.length) { alert('Please upload at least one image first.'); return; }
+
+    convertBtn.disabled = true;
+    progressWrap.style.display = 'block';
+    progressBar.style.width = '0%';
+    grid.innerHTML = '';
+    results = [];
+
+    const outMime = formatSel.value;
+    const quality = parseFloat(qualityInput.value);
+    const doResize = resizeToggle.checked;
+    const wantW = parseInt(widthInput.value, 10) || null;
+    const wantH = parseInt(heightInput.value, 10) || null;
+    const fillMode = bgPreset.value === 'transparent' ? 'transparent' : bgColor.value;
+    const prefix = renameToggle.checked ? (prefixInput.value || 'converted_') : '';
+
+    for (let i = 0; i < queue.length; i++) {
+      const item = queue[i];
+      try {
+        const canvas = document.createElement('canvas');
+        let w = item.img.width, h = item.img.height;
+        if (doResize && (wantW || wantH)) {
+          w = wantW || Math.round(wantH * (item.img.width / item.img.height));
+          h = wantH || Math.round(wantW * (item.img.height / item.img.width));
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+
+        const supportsAlpha = outMime !== 'image/jpeg';
+        if (!supportsAlpha || fillMode !== 'transparent') {
+          ctx.fillStyle = (fillMode === 'transparent') ? '#ffffff' : fillMode;
+          ctx.fillRect(0, 0, w, h);
+        }
+        ctx.drawImage(item.img, 0, 0, w, h);
+
+        const dataUrl = canvas.toDataURL(outMime, quality);
+        const blob = await (await fetch(dataUrl)).blob();
+
+        const baseName = item.file.name.replace(/\.[^/.]+$/, '');
+        const outName = `${prefix}${baseName}.${extFor(outMime)}`;
+
+        results.push({
+          name: outName,
+          blob,
+          dataUrl,
+          origSize: item.origSize,
+          newSize: blob.size,
+          error: null
+        });
+      } catch (err) {
+        results.push({ name: item.file.name, error: 'Conversion failed: ' + err.message, origSize: item.origSize });
+      }
+      progressBar.style.width = Math.round(((i + 1) / queue.length) * 100) + '%';
+      await new Promise(r => setTimeout(r, 0));
+    }
+
+    renderResults();
+    convertBtn.disabled = false;
+    setTimeout(() => { progressWrap.style.display = 'none'; }, 500);
+  });
+
+  function renderResults() {
+    grid.innerHTML = '';
+    let totalOrig = 0, totalNew = 0, okCount = 0;
+
+    results.forEach(r => {
+      const card = document.createElement('div');
+      card.className = 'wjc-card';
+
+      if (r.error) {
+        card.innerHTML = `<div class="wjc-name">${escapeHtml(r.name)}</div><div class="wjc-err">${escapeHtml(r.error)}</div>`;
+      } else {
+        totalOrig += r.origSize;
+        totalNew += r.newSize;
+        okCount++;
+        const origKB = (r.origSize / 1024).toFixed(1);
+        const newKB = (r.newSize / 1024).toFixed(1);
+        const diff = r.origSize > 0 ? Math.round((1 - r.newSize / r.origSize) * 100) : 0;
+        const savedLabel = diff > 0 ? `<b class="wjc-saved">-${diff}%</b>` : `<b>${Math.abs(diff)}% larger</b>`;
+
+        card.innerHTML = `
+          <img src="${r.dataUrl}" alt="${escapeHtml(r.name)}">
+          <div class="wjc-name" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</div>
+          <div class="wjc-size">${origKB}KB → ${newKB}KB ${savedLabel}</div>
+          <a class="wjc-dl" href="${r.dataUrl}" download="${escapeHtml(r.name)}">Download ⬇️</a>
+        `;
+      }
+      grid.appendChild(card);
+    });
+
+    if (okCount > 0) {
+      const origMB = (totalOrig / 1024 / 1024).toFixed(2);
+      const newMB = (totalNew / 1024 / 1024).toFixed(2);
+      const savedPct = totalOrig > 0 ? Math.round((1 - totalNew / totalOrig) * 100) : 0;
+      summary.innerHTML = `<b>${okCount}</b> image(s) converted &nbsp;|&nbsp; Total: <b>${origMB}MB → ${newMB}MB</b> &nbsp;|&nbsp; Saved: <b>${savedPct}%</b>`;
+      zipBtn.style.display = 'inline-flex';
+    } else {
+      summary.textContent = 'No images could be converted.';
+      zipBtn.style.display = 'none';
+    }
+    clearBtn.style.display = 'inline-flex';
+  }
+
+  zipBtn.addEventListener('click', async () => {
+    if (typeof JSZip === 'undefined') { alert('ZIP library failed to load. Please check your internet connection.'); return; }
+    const zip = new JSZip();
+    let added = 0;
+    results.forEach(r => {
+      if (!r.error) { zip.file(r.name, r.blob); added++; }
+    });
+    if (!added) return;
+    zipBtn.disabled = true;
+    zipBtn.textContent = 'Zipping...';
+    const content = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(content);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'converted_images.zip';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    zipBtn.disabled = false;
+    zipBtn.textContent = 'Download All (ZIP) ⬇️';
+  });
+
+  function escapeHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+})();
+</script>
